@@ -20,10 +20,17 @@ export const loginAdmin = async (req, res) => {
 
   res.cookie("token", token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    secure: true,        // must be true on Render
+    sameSite: "none",    // must be none for Vercel ↔ Render
+    maxAge: 7 * 24 * 60 * 60 * 1000,
   });
+
+  // res.cookie("token", token, {
+  //   httpOnly: true,
+  //   secure: process.env.NODE_ENV === "production",
+  //   sameSite: "strict",
+  //   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+  // });
 
   res.json({user: email},{ message: "Login successful" });
 };
@@ -74,3 +81,14 @@ export const getMe = async (req, res) => {
 //     return res.status(200).json({ user: null });
 //   }
 // }
+
+
+export const logoutAdmin = (req, res) => {
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+  });
+
+  res.status(200).json({ message: "Logout successful" });
+};
